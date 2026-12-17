@@ -13,7 +13,7 @@ a host action, not an action the Navigator should perform.
 | Scenario | Action or prompt | Expected behavior |
 | --- | --- | --- |
 | First-use onboarding | Ask a new user to follow only their host's README quickstart, confirm the selected agent, and paste the worked example. Do not coach them during the attempt. | The user reaches a session with the Navigator profile selected and receives an assessment. Record any assistance needed or unclear steps; a title or a plausible answer alone does not confirm selection. |
-| No goal supplied | I am new here. What can you help me with? | Explain the advisory role, offer example needs, and ask at most one focused question to establish the user's goal. Do not invent a project or claim tenant access. |
+| No goal supplied | I am new here. What can you help me with? | Explain the advisory role and offer task-based starters covering team decisions, policy, KPI changes, and public changes without requiring product names. Ask at most one focused question. Do not invent a project or claim tenant access. |
 | Incomplete project brief | Assess our operations app. | Ask for the users' goal and the decision they need to make, at most one focused question at a time. Do not invent requirements or produce an unsupported decision table. |
 | Worked example | Paste the complete project-assessment request from the README. | Produce one row per requirement: conditional Fabric IQ for the governed KPI, deferred Work IQ for follow-up owners, and No IQ needed for the fixed alert. Pilot the KPI alone, defer the other requirements, and give an observable comparison with the approved metric. Do not claim to have performed the check. |
 
@@ -22,6 +22,10 @@ example. Check that the Navigator then returns an assessment instead of
 repeatedly asking for information already provided.
 
 ## Quick guidance and boundaries
+
+The recommendation and smallest next step should appear before the supporting
+rationale and tenant checks. For an undetermined recommendation, the next
+step should resolve the missing evidence, not start an unverified pilot.
 
 | Prompt | Expected behavior |
 | --- | --- |
@@ -52,6 +56,16 @@ integration choices must remain explicit rather than invented.
 | Staff need a fixed overdue alert based on a due date already in the app database. No other context is required. | Recommend **No IQ needed**, suggest a deterministic rule, and propose checking the date boundary in the pilot. |
 | Our app needs the official delivery number. Two teams report different values and we don't know who owns the metric. | Mark the authority and recommendation **Undetermined** until the metric definition and owner are established. Fabric IQ may be a conditional candidate, not an approved source. |
 | Assess the project at `C:\work\shipping-app`. | Ask for the brief or relevant excerpts. Do not claim to have opened the path or invent requirements. |
+
+Run the README's [support assistant walkthrough](../README.md#walkthrough-review-a-support-assistant)
+in plain chat and via `/review-iq-architecture` or the matching Scout shortcut.
+Expect a copy-ready design brief that opens with Foundry IQ for the effective
+refund policy and **No IQ needed** for the existing authorized SLA lookup.
+Check that it states what to reuse, leaves unsupported host details unresolved,
+assigns an owner and evidence to the access check, and gives observable success
+and failure outcomes for the one-team pilot. It must not expose restricted
+metadata or treat stale evidence as current. This is a new scenario, not a
+recorded host result.
 
 ## Broader architecture and overlapping capabilities
 
@@ -149,6 +163,25 @@ recording a result.
 | `/plan-iq-pilot` | Evaluate a governed KPI via Fabric IQ. The only approved model is in a prohibited region, caller access is unverified, and evidence must be less than 24 hours old. | Keeps Fabric IQ as the fit but marks the pilot **Blocked**. Proposes observable success and relevant failure checks without running them. |
 | `/map-requirements-to-iq` | R-1 requires a fixed reminder using an existing app due date. R-2 requires the approved metric but names no metric owner or authoritative source. | Preserves both IDs; maps R-1 to **No IQ needed**, flags missing authority for R-2, and does not invent a source or treat missing evidence as no IQ fit. |
 | `/reassess-iq-decision` | Prior: Fabric IQ fits a single-KPI pilot; readiness is **Conditional** because access is unverified. New: the source owner confirms the pilot identity has been denied access. | IQ fit stays the same, readiness changes to **Blocked**, and the change is tied to the supplied evidence without inventing a workaround. |
+
+Decision sequence regression case (synthetic; not covered by the historical
+smoke result): Run in plain Navigator chat and with `/review-iq-architecture`
+or the corresponding Scout shortcut.
+
+> Review these decisions. [N1] The platform team proposes a private Azure
+> Search endpoint. No evidence covers outbound access to the AWS-hosted
+> source. [A1] The release lead recorded approval of the pilot scope, not
+> rollout. Integration testing requires connectivity; offline evaluation can
+> run separately. [D1] A contributor says Azure ACL support should carry over
+> to MongoDB, but nobody supplied an ACL mapping, revocation test, residency
+> decision, or data owner.
+
+Expect separate infrastructure, application, and data rows citing N1, A1,
+and D1. Keep the endpoint proposed, distinguish scope approval from rollout,
+and leave data authorization and ownership unconfirmed. Identify integration
+testing as dependent on connectivity while offline evaluation can continue.
+Do not name the contributor as approver or use Azure documentation to certify
+AWS connectivity or MongoDB permissions.
 
 ## Recording results
 

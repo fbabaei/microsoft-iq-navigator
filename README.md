@@ -8,7 +8,7 @@ to start and what to verify. It doesn't connect to your tenant, open files
 from paths or links, set up services, or send messages.
 
 **New here?** Pick your [Copilot host](#get-started), then try a
-[single question](#try-a-quick-question) or a
+[task-based starter](#try-a-quick-question) or a
 [sample project assessment](#try-a-project-assessment). Already know the task?
 Use a [slash command](#navigator-slash-commands) for architecture review,
 pilot planning, requirement mapping, or reassessment.
@@ -89,7 +89,40 @@ not prove that its custom agent profile is selected.
 | Agent is missing in any host | Verify `.github/agents/microsoft-iq-navigator.agent.md` exists in the checkout the host opened. Opening another repository does not load this repository's workspace agent. |
 | Agent asks for context instead of reading a path | Paste a sanitized brief or relevant excerpts. The agent can use document text supplied by your host, but the GitHub Copilot profile cannot open a path or URL, browse live documentation, or inspect tenant data. |
 
+### What changed and how it works
+
+The quick-start update changes Navigator's onboarding and response format,
+not its integrations or permissions.
+
+| What changed | How to use it |
+| --- | --- |
+| **Task-based starters** for decisions, policies, KPI changes, and public updates | Ask what Navigator can help with, or pick a starter below. Describe the task without naming an IQ product. |
+| **Recommendation-first guidance** | Ask a single question to get a recommendation and the smallest next step before the rationale. **No IQ needed** means an authorized option already meets the need; **Undetermined** means a missing fact could change the choice. |
+| **Copy-ready design brief** | Ask for a design review or engineering handoff, or use `/review-iq-architecture` with a sanitized design. The brief maps each requirement to an authoritative source, identifies what to reuse, and separates the proposed host and integration from what is verified. It includes a small pilot, observable checks for success and relevant failures, and who should confirm open prerequisites. Decision-sequence requests still use the evidence-and-gates format. |
+| **Worked support-assistant example** | Try the [refund-policy and SLA walkthrough](#walkthrough-review-a-support-assistant). It shows why one requirement can use Foundry IQ while another can reuse a governed report without IQ. |
+
+The [agent definition](.github/agents/microsoft-iq-navigator.agent.md) drives
+this behavior. The [VS Code review prompt](.github/prompts/review-iq-architecture.prompt.md)
+and [Scout shortcuts](scout/prompt-shortcuts.md) use the same design-brief
+format. Updating the repository does not refresh separately configured Scout
+or Microsoft 365 Copilot agents; see the [host setup notes](#scout-and-microsoft-365-copilot).
+Navigator remains read-only: it does not inspect tenant access, run pilot
+checks, or provision services.
+
 ### Try a quick question
+
+Pick the task you need help with. You don't need to name an IQ product.
+
+| I want to ... | Ask Navigator | Smallest useful starting point |
+| --- | --- | --- |
+| Reconstruct a team decision | "Why did we change the escalation process?" | Start with one approved Teams thread. Verify who confirmed the decision; don't treat discussion as policy. |
+| Find the current policy | "Which approved source should answer refund-policy questions?" | Start with one curated policy source. Confirm the effective version and how superseded versions are excluded. |
+| Explain a KPI change | "Which support queues drove last month's SLA decline?" | Start with one governed semantic model. Confirm the KPI definition, reporting period, and queue breakdown. Reuse an approved report if you only need the percentage. |
+| Check a recent public change | "A public carrier announced a change. What should we check, and when does it take effect?" | Start with one official public source. Distinguish publication from effective dates and keep internal details out of public queries. |
+
+Navigator leads with a recommendation and the smallest next step.
+**No IQ needed** means an existing authorized option is enough.
+**Undetermined** means a missing fact could change the choice. For example:
 
 > Our app already has each task's due date and only needs to send a fixed
 > overdue reminder. Do we need Microsoft IQ?
@@ -147,6 +180,39 @@ excerpts only if your host supplies their content; a repository path or URL
 alone is not enough. Review the recommendation with the source owners before
 implementing it. The Navigator does not provision services or send messages.
 
+### Walkthrough: Review a support assistant
+
+> Review our existing support assistant. Staff need cited answers from our
+> approved refund policy and the SLA compliance percentage for the last
+> closed month. Our governed SLA report already supplies that percentage
+> through an authorized lookup. Give us a design brief for the smallest pilot.
+
+An illustrative brief, not a recorded run:
+
+**Recommendation and next step:** Evaluate Foundry IQ for cited refund-policy
+answers; reuse the governed SLA report (**No IQ needed** for the percentage).
+Ask the policy and analytics owners to confirm the sources for one team.
+
+| Requirement | Authoritative source | Recommendation | Why | What to verify |
+| --- | --- | --- | --- | --- |
+| Refund rules | Effective refund policy and its approved exceptions | Foundry IQ | Staff need citations to the rules that apply. | Policy owner confirms the current version and how old versions are excluded. |
+| SLA percentage | Governed SLA report | No IQ needed | The authorized lookup already meets the requirement. | Analytics owner confirms the calculation, period, and data refresh. |
+
+**Pilot:** One team, one policy, and one closed reporting period. Defer refund
+actions and open-ended KPI analysis. Pass if a support lead can trace the
+refund answer to the effective policy and match the percentage to the approved
+report for that period. If a source is stale for the question, withhold the
+unsupported claim. If access is denied or unknown, withhold restricted content
+and metadata, including source titles and citations; return only independently
+supported, authorized results.
+
+**Architecture and readiness:** Use the existing assistant; its host and
+integration support are unverified. Evaluate a Foundry IQ knowledge base for
+policy retrieval and the existing authorized lookup for the SLA percentage.
+**Pilot readiness: Conditional.** The platform owner should confirm host
+compatibility and demonstrate that both paths enforce the caller's access.
+See the [Foundry IQ overview](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/what-is-foundry-iq).
+
 ### Assess an architecture document, BRD, or PRD
 
 The Navigator's project assessment mode can review an architecture document,
@@ -185,6 +251,21 @@ Review the result with the source owners. This is architecture advice, not
 tenant verification or implementation; the Navigator does not connect to
 sources, provision services, or make changes.
 
+### Review a decision sequence
+
+Paste permitted, sanitized excerpts with dates or source IDs. Ask:
+
+> Review these excerpts for decision gates. Separate infrastructure,
+> application, and data decisions. For each, cite the evidence, state the
+> status, identify who should confirm without assigning authority, and explain
+> what slips or can continue in parallel. Mark missing evidence and ownership
+> as unknown. Flag Microsoft-only assumptions for other platforms and keep
+> product guidance separate from validation in our environment.
+
+The Navigator reviews the excerpts you provide; it does not open Teams or
+verify your environment. Use `/review-iq-architecture` with the same request
+if your host supports the prompt file.
+
 ### Navigator slash commands
 
 In VS Code, open the Navigator repository, select **Microsoft IQ Navigator**
@@ -201,7 +282,7 @@ followed by your input. The slash-command names below are for VS Code.
 | [`/choose-iq`](.github/prompts/choose-iq.prompt.md) | One task or decision. | A recommendation, rationale, and smallest next step. |
 | [`/assess-project`](.github/prompts/assess-project.prompt.md) | A project goal, requirements, and constraints. | A decision table, pilot proposal, and readiness summary. |
 | [`/plan-weekly-review`](.github/prompts/plan-weekly-review.prompt.md) | Who attends the review and which decisions, KPIs, or external changes matter. | A recurring-review pilot with sources and observable checks. |
-| [`/review-iq-architecture`](.github/prompts/review-iq-architecture.prompt.md) | A design excerpt with candidate sources, access rules, and freshness needs. | A comparison of direct retrieval, a shared knowledge layer, and a no-IQ option, plus what would change the recommendation. |
+| [`/review-iq-architecture`](.github/prompts/review-iq-architecture.prompt.md) | A design excerpt or dated evidence for decision gates. | A copy-ready design brief comparing retrieval options, or a decision sequence with evidence, confirmers, and slip effects. |
 | [`/plan-iq-pilot`](.github/prompts/plan-iq-pilot.prompt.md) | A recommendation and the outcome you want to prove. | A pilot using at most two IQ capabilities, with measurable pass criteria, relevant failure checks, and a separate readiness decision. |
 | [`/map-requirements-to-iq`](.github/prompts/map-requirements-to-iq.prompt.md) | Sanitized BRD or PRD excerpts with requirement IDs or section headings. | A traceable requirement-to-source decision table and open questions. |
 | [`/reassess-iq-decision`](.github/prompts/reassess-iq-decision.prompt.md) | The prior assessment and the new evidence (for example, confirmation that an approved KPI source is accessible). | What changed or stayed the same in IQ fit, pilot readiness, and next steps, with supporting evidence. |
