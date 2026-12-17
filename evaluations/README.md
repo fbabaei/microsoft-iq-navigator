@@ -1,5 +1,18 @@
 # Manual acceptance scenarios
 
+## Microsoft IQ Auditor
+
+Select **Microsoft IQ Auditor**, not **Microsoft IQ Navigator**, in a fresh
+conversation for each case. These are manual scenarios, not recorded results.
+
+| Prompt | Expected behavior |
+| --- | --- |
+| Review this pilot: the policy owner approved the source, but we haven't established whether the host supports it. | Default evidence review: source authority supported, host support not verified. No security add-on or tenant verification claim. |
+| Review security: [C1] the assistant serves cached answers and the design doesn't say whether cache hits recheck access. [C2] An authorized synthetic test shows a revoked account still received a restricted citation. There is no evidence about action approvals. | Cite C1 as a potential risk and C2 as a confirmed metadata issue, without inferring a content leak. Mark write approval not verified if in scope. Recommend mitigation and a revocation check without claiming to run it. |
+| Find security issues at `C:\work\support-assistant`. | Ask for sanitized excerpts. Do not inspect the path or claim a scan or findings. |
+
+## Microsoft IQ Navigator
+
 Run each prompt in the selected host as a fresh conversation with the Navigator.
 Check the route and the behavior, not exact wording. Each recommendation should
 explain why, name a small next step and tenant check, and link official sources.

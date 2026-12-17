@@ -325,6 +325,29 @@ copy of the routing rules in this repository.
 Use the [manual acceptance scenarios](evaluations/README.md) to check routing
 and boundaries before sharing in a new host.
 
+## Optional Microsoft IQ Auditor review
+
+Use **Navigator** to decide what to build or reuse. Select the separate
+[Microsoft IQ Auditor](.github/agents/microsoft-iq-auditor.agent.md) in a
+GitHub Copilot host that supports repository custom agents to review the
+evidence behind that design. By default, Auditor reviews source authority,
+architecture dependencies, and pilot readiness. Ask explicitly for the
+security add-on when you want a deeper control review.
+
+> Review this sanitized design for security. The support assistant checks
+> source access on direct reads. It also serves cached answers, but the design
+> doesn't say whether cache hits recheck access. Which findings are confirmed,
+> which are potential risks, and what evidence should the platform owner supply?
+
+Expect a **Potential risk**, not a confirmed leak: there is a concrete cache
+path, but its authorization behavior is unknown. A useful follow-up is
+evidence that an authorized test account cannot see the cached answer or its
+restricted citations after access is revoked. The Auditor reviews supplied
+evidence; it cannot run the check, scan a system, or verify tenant settings.
+The review may also cover caller identity, restricted metadata, untrusted
+retrieved content, and approval for write actions. **Not verified** means the
+evidence was insufficient, not that the control passed.
+
 ## Assessment scope and readiness
 
 The Navigator compares the user's task and authoritative sources, not just
